@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": "hermite-svp-heuristic",
+  "rules_path": "rules.md",
+  "review_standard": "hermite-svp-heuristic-review-v1",
+  "acceptance_policy": "exploratory-v1",
+  "objectives": [
+    {
+      "name": "W",
+      "direction": "-",
+      "unit": "modeled cycles",
+      "semantics": "The certified worst-case cycle bound W: every run of the submitted program on every eligible basis through the track cutoff must halt within W modeled cycles, counting failed runs, retries and the final halt. Costs are 2 for integer multiplication, 4 for division and remainder, and 1 for every other instruction, each halt and each RAND64 draw. W is taken from the self-consistent certificate the hermite_gate checker passed (its cycle accounting must sum to exactly W); the reviewer confirms the accounting reflects the program's true worst-case path. Lower is better.",
+      "score_source": { "check": "hermite_gate", "field": "W" },
+      "score_minimum": { "numerator": "1", "denominator": "1" },
+      "score_maximum": { "numerator": "281474976710656", "denominator": "1" }
+    },
+    {
+      "name": "S",
+      "direction": "-",
+      "unit": "bits",
+      "semantics": "The certified space bound S in bits: 33*64 + 8*(C+D+I+O+R) <= S, where C, D, I, O, R are the bytes allocated to code, embedded data, input, output and scratch, and 33 64-bit words cover the integer registers and program counter. Every fetch, load and store must stay in a permitted region on every run. S is taken from the certificate the hermite_gate checker passed. Lower is better.",
+      "score_source": { "check": "hermite_gate", "field": "S" },
+      "score_minimum": { "numerator": "2113", "denominator": "1" },
+      "score_maximum": { "numerator": "4294967296", "denominator": "1" }
+    },
+    {
+      "name": "gamma",
+      "direction": "-",
+      "unit": "length multiplier",
+      "semantics": "The certified length multiplier gamma: on every eligible basis the returned nonzero lattice vector v must satisfy ||v||_2 <= gamma * det(B)^(1/k). gamma is an exact positive rational; the scored axis is that rational rounded up to the checker's integer format (ceil(numerator/denominator)). Taken from the certificate hermite_gate passed. Lower is better.",
+      "score_source": { "check": "hermite_gate", "field": "gamma" },
+      "score_minimum": { "numerator": "1", "denominator": "1" },
+      "score_maximum": { "numerator": "1000000000000000000", "denominator": "1" }
+    }
+  ],
+  "allow_unscored": false,
+  "policies": {
+    "scoring": { "version": "hermite-svp-axes-v1", "n": 4 },
+    "validity": { "version": "hermite-svp-heuristic-v1", "n": 4 }
+  },
+  "supported_policies": {
+    "scoring": [
+      {
+        "selector": { "version": "hermite-svp-axes-v1", "n": 4 },
+        "instructions": "Do not choose any number. The three axes W, S and gamma are read from the hermite_gate result for the submitted certificate. hermite_gate re-derives W from the submission's cycle accounting, verifies the space equation 33*64 + 8*(C+D+I+O+R) <= S, and rounds gamma up to an integer. If hermite_gate did not pass, there is no score. Never rescue a claim with a tighter axis than the one the checker reported."
+      }
+    ],
+    "validity": [
+      {
+        "selector": { "version": "hermite-svp-heuristic-v1", "n": 4 },
+        "instructions": "This track certifies cutoff n = 4. Apply rules.md to the whole submission: program.json, argument.md, submission.json and the program_audit output. Return valid only if ALL of the following hold. (1) The hermite_gate checker passed, so the certificate is self-consistent (ranges, cycle accounting summing to W, the space equation, and the size caps); bind the score to its W, S and gamma. (2) program.json is a concrete RV64IM program (instruction words plus any embedded data) consistent with the declared region sizes and with the program_audit output; the cycle_accounting fed to hermite_gate reflects the program's true WORST-CASE execution path (over failed runs, retries, every RAND64 draw and the final halt), not a lucky path. (3) The argument establishes that for EVERY eligible basis through dimension 4 -- every actual dimension k and precision p with 1 <= k <= p <= 4, and every full-rank integer basis B with det(B) != 0 and |B_ij| < 2^(ceil(p/4)+16) -- the program returns, with probability at least 99% over its own random draws, a nonzero vector v in the lattice L = B*Z^k with ||v||_2 <= gamma * det(B)^(1/k), and that every run halts within W modeled cycles and within S bits of space. (4) The argument MAY be heuristic: an average-case, asymptotic, empirical or standard-lattice-heuristic justification is acceptable in place of a Lean or machine-checked proof, PROVIDED it is coherent, is tied to the specific submitted program, and is not refuted. Return invalid when there is a concrete eligible basis on which the length bound, the cycle budget or the space budget fails; when 99% success is not plausibly reached; when the argument is generic hand-waving with no link to the actual instructions; when v is not shown to lie in the lattice or to be nonzero; or when the program or claim exploits the harness rather than solving the problem. You cannot run the program, sample bases or run Lean: say so in the reason, and describe the verdict as an assessment of the program and its argument, not an execution certificate. A promoted result is re-metered by the organizers by hand before promotion."
+      }
+    ]
+  },
+  "provider": {
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "max_completion_tokens": 32768,
+    "timeout_seconds": 1200,
+    "background": true,
+    "max_attempts": 1
+  },
+  "limits": {
+    "max_followups": 1,
+    "max_files": 128,
+    "max_file_bytes": 262144,
+    "max_submission_bytes": 1048576,
+    "max_initial_runs": 2,
+    "run_seconds": 20,
+    "initial_seconds": 40,
+    "followup_seconds": 20,
+    "total_seconds": 60,
+    "max_prompt_bytes": 4194304,
+    "total_review_seconds": 2400
+  },
+  "checkers": [
+    {
+      "id": "hermite_gate",
+      "description": "Organizer-owned structural gate. Re-derives the worst-case cycle bound W from the submission's cycle accounting, verifies the space-accounting equation and size caps, range-checks the claim, and reports the three Pareto axes W, S and gamma. It never runs the program, samples bases or runs Lean: a pass binds the axes to a self-consistent certificate, it does not establish the 99%-success guarantee.",
+      "source": "checkers/hermite_gate.py",
+      "files": [
+        "checkers/hermite_gate.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "cutoff": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "cycles": { "type": "integer", "minimum": 0, "maximum": 1000000000000000000 },
+          "space_bits": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+          "gamma_numerator": { "type": "integer", "minimum": 0, "maximum": 10000000000000000000 },
+          "gamma_denominator": { "type": "integer", "minimum": 0, "maximum": 10000000000000000000 },
+          "regions": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "data": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "input": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "output": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+              "scratch": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
+            },
+            "required": ["code", "data", "input", "output", "scratch"],
+            "additionalProperties": false
+          },
+          "cycle_accounting": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+                "count": { "type": "integer", "minimum": 0, "maximum": 1000000000000 },
+                "cost": { "type": "integer", "minimum": 0, "maximum": 100 }
+              },
+              "required": ["label", "count", "cost"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["cutoff", "cycles", "space_bits", "gamma_numerator", "gamma_denominator", "regions", "cycle_accounting"],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "passed": { "type": "boolean" },
+          "cutoff": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "W": { "type": "integer", "minimum": 1, "maximum": 281474976710656 },
+          "S": { "type": "integer", "minimum": 1, "maximum": 4294967296 },
+          "gamma": { "type": "integer", "minimum": 1, "maximum": 1000000000000000000 },
+          "recomputed_cycles": { "type": "integer", "minimum": 0, "maximum": 281474976710656 },
+          "space_lhs_bits": { "type": "integer", "minimum": 0, "maximum": 4294967296 },
+          "message": { "type": "string", "maxLength": 200 }
+        },
+        "required": ["passed", "cutoff", "W", "S", "gamma", "recomputed_cycles", "space_lhs_bits", "message"],
+        "additionalProperties": false
+      },
+      "required_for_score": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "initial_results": [
+    {
+      "code_bytes_from_words": 40,
+      "code_bytes_match_region": true,
+      "cutoff": 4,
+      "cycles_match": true,
+      "declared_cycles": 28,
+      "declared_regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "declared_space_bits": 3776,
+      "gamma_denominator": 1,
+      "gamma_numerator": 262144,
+      "instruction_words": 10,
+      "isa": "RV64IM",
+      "program_sha256": "d24350d29041c8860668cf457c5792d763b1862bb4acfe8c67e77e1a03b7c79c",
+      "ran_lean": false,
+      "ran_program": false,
+      "randomized": false,
+      "recomputed_worst_case_cycles": 28,
+      "region_bytes_total": 208,
+      "space_equation_holds": true,
+      "space_lhs_bits": 3776
+    },
+    {
+      "passed": true,
+      "cutoff": 4,
+      "W": 28,
+      "S": 3776,
+      "gamma": 262144,
+      "recomputed_cycles": 28,
+      "space_lhs_bits": 3776,
+      "message": "certificate is self-consistent: ranges, cycle accounting, space equation and size caps hold"
+    }
+  ],
+  "initial_decision": {
+    "kind": "judgment",
+    "requests": [],
+    "judgment": {
+      "valid": true,
+      "scores": null,
+      "reason": "The hermite_gate checker passed: the certificate (4, 28, 3776, 2^18) is self-consistent -- the cycle accounting sums to W = 28, the space equation 33*64 + 8*(40+0+128+32+8) = 3776 = S holds, and the ranges and size caps are met. The program_audit shows a 10-word (40-byte) deterministic RV64IM program that copies the first basis column, matching the declared regions and cycles. The argument is rigorous for the starter: on every eligible basis through cutoff 4 the output is B*e1, a nonzero lattice vector of length below sqrt(k)*2^17 <= 2^18 <= gamma*det^(1/k), produced deterministically (success probability 1) within 28 cycles and 3776 bits. Scores are derived from the checker axes W, S, gamma. The program was not executed and Lean was not run; this is an assessment of the program and its argument.",
+      "evidence_refs": [
+        "source:program.json",
+        "source:argument.md",
+        "run:initial:0",
+        "run:initial:1"
+      ],
+      "review_standard": "hermite-svp-heuristic-review-v1"
+    }
+  },
+  "followup_results": [],
+  "final_decision": null
+}

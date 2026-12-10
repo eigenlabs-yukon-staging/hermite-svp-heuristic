@@ -1,0 +1,96 @@
+{
+  "isa": "RV64IM",
+  "description": "Deterministic starter: copy the first column of the basis B to the output buffer and halt. No RAND64 draws, so success is deterministic (probability 1).",
+  "randomized": false,
+  "tuple": {
+    "cutoff": 4,
+    "cycles": 28,
+    "space_bits": 3776,
+    "gamma_numerator": 262144,
+    "gamma_denominator": 1
+  },
+  "regions": {
+    "code": 40,
+    "data": 0,
+    "input": 128,
+    "output": 32,
+    "scratch": 8
+  },
+  "input_format": "Basis B as k*k signed 64-bit words, column-major, in the input region; a2 holds k. Output: the k signed 64-bit coordinates of v in the output region.",
+  "assembly": [
+    "addi  a3, a1, 0        # save output base pointer",
+    "addi  t0, x0, 0        # i = 0 (byte offset into first column)",
+    "slli  t1, a2, 3        # t1 = k * 8  (bytes in the first column)",
+    "loop: ld    t2, 0(a0)  # t2 = B[i, 0]   (column-major: first k words)",
+    "sd    t2, 0(a1)        # out[i] = t2",
+    "addi  a0, a0, 8        # advance input pointer",
+    "addi  a1, a1, 8        # advance output pointer",
+    "addi  t0, t0, 8        # i += 8",
+    "bne   t0, t1, loop     # loop while i != k*8",
+    "ebreak                 # HALT, exit code 0"
+  ],
+  "words_hex": [
+    "0x00058693",
+    "0x00000293",
+    "0x00361313",
+    "0x00053383",
+    "0x0075b023",
+    "0x00850513",
+    "0x00858593",
+    "0x00828293",
+    "0xfe6296e3",
+    "0x00100073"
+  ],
+  "cycle_accounting": [
+    {
+      "label": "addi a3,a1,0 (save output base)",
+      "count": 1,
+      "cost": 1
+    },
+    {
+      "label": "addi t0,x0,0 (init offset)",
+      "count": 1,
+      "cost": 1
+    },
+    {
+      "label": "slli t1,a2,3 (k*8 bytes)",
+      "count": 1,
+      "cost": 1
+    },
+    {
+      "label": "ld t2,0(a0) (load column entry)",
+      "count": 4,
+      "cost": 1
+    },
+    {
+      "label": "sd t2,0(a1) (store output coord)",
+      "count": 4,
+      "cost": 1
+    },
+    {
+      "label": "addi a0,a0,8 (advance input)",
+      "count": 4,
+      "cost": 1
+    },
+    {
+      "label": "addi a1,a1,8 (advance output)",
+      "count": 4,
+      "cost": 1
+    },
+    {
+      "label": "addi t0,t0,8 (bump offset)",
+      "count": 4,
+      "cost": 1
+    },
+    {
+      "label": "bne t0,t1,loop (loop back)",
+      "count": 4,
+      "cost": 1
+    },
+    {
+      "label": "ebreak (halt, exit 0)",
+      "count": 1,
+      "cost": 1
+    }
+  ]
+}

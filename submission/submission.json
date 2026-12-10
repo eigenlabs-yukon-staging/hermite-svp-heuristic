@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "Starter: deterministic first-column program, certificate (4, 28, 3776, 2^18)",
+  "claims": [
+    "The RV64IM program in program.json returns, on every eligible basis through cutoff n = 4 (every k, p with 1 <= k <= p <= 4 and every full-rank integer basis with entries below 2^(ceil(p/4)+16)), the first column of B: a nonzero lattice vector of Euclidean length below 2^18 <= gamma * det(B)^(1/k) with gamma = 2^18, deterministically (success probability 1), within W = 28 modeled cycles and S = 3776 bits of space. This certifies the tuple (n, W, S, gamma) = (4, 28, 3776, 262144/1) and covers cutoff 2."
+  ],
+  "experiments": [
+    {
+      "id": "program_audit",
+      "source": "program_audit.py",
+      "purpose": "List the submitted program's instruction-word count and code bytes, its declared regions, the recomputed space-equation left-hand side and recomputed worst-case cycle total, and whether these match the declared tuple. Static evidence only; it does not run the program or Lean.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check": "hermite_gate",
+      "inputs": {
+        "cutoff": 4,
+        "cycles": 28,
+        "space_bits": 3776,
+        "gamma_numerator": 262144,
+        "gamma_denominator": 1,
+        "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+        "cycle_accounting": [
+          { "label": "addi a3,a1,0 (save output base)", "count": 1, "cost": 1 },
+          { "label": "addi t0,x0,0 (init offset)", "count": 1, "cost": 1 },
+          { "label": "slli t1,a2,3 (k*8 bytes)", "count": 1, "cost": 1 },
+          { "label": "ld t2,0(a0) (load column entry)", "count": 4, "cost": 1 },
+          { "label": "sd t2,0(a1) (store output coord)", "count": 4, "cost": 1 },
+          { "label": "addi a0,a0,8 (advance input)", "count": 4, "cost": 1 },
+          { "label": "addi a1,a1,8 (advance output)", "count": 4, "cost": 1 },
+          { "label": "addi t0,t0,8 (bump offset)", "count": 4, "cost": 1 },
+          { "label": "bne t0,t1,loop (loop back)", "count": 4, "cost": 1 },
+          { "label": "ebreak (halt, exit 0)", "count": 1, "cost": 1 }
+        ]
+      }
+    }
+  ]
+}

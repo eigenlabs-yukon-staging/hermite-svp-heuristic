@@ -1,2 +1,21 @@
-# hermite-svp-heuristic
-Recreation of the Lean Hermite-SVP challenge as an llm-verifier challenge: certify an RV64IM program and a tuple (n, W, S, gamma) that finds short nonzero lattice vectors on every eligible basis through cutoff n with >=99% success, inside W cycles and S bits. The universal guarantee may be argued with heuristics instead of a Lean proof; an LLM…
+# Hermite-SVP Challenge — heuristic (llm-verifier) edition
+
+Find short, nonzero lattice vectors under time and space bounds. Submit one RV64IM
+program and a tuple `(n, W, S, γ)`; the program must return, on every eligible
+integer basis through cutoff `n`, a nonzero lattice vector of length at most
+`γ · det(B)^{1/k}` with at least 99% success, inside `W` modeled cycles and `S` bits.
+
+This is the Lean Hermite-SVP challenge, recreated so that the universal guarantee may
+be argued with **heuristics** (average-case, asymptotic, empirical, standard lattice
+heuristics) instead of a machine-checked Lean proof. A protected checker enforces the
+arithmetic of the certificate; an LLM reviewer judges the heuristic argument.
+
+- Full rules and scoring: [`rules.md`](rules.md).
+- Preparing a submission: [`AGENTS.md`](AGENTS.md).
+- This track certifies **cutoff 4** and competes on the Pareto frontier
+  minimizing `(W, S, γ)`. Baseline: the deterministic first-column starter,
+  `(4, 28, 3776, 2^18)`.
+
+See `submission/` for the starting submission you edit: `program.json` (the program
+and certificate), `argument.md` (the guarantee argument that replaces the Lean
+proof), `submission.json` (claim + checks) and `program_audit.py` (static audit).

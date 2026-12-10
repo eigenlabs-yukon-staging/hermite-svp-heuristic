@@ -1,0 +1,107 @@
+[
+  {
+    "id": "baseline-cutoff-4-consistent",
+    "check": "hermite_gate",
+    "inputs": {
+      "cutoff": 4,
+      "cycles": 28,
+      "space_bits": 3776,
+      "gamma_numerator": 262144,
+      "gamma_denominator": 1,
+      "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "cycle_accounting": [
+        { "label": "addi a3,a1,0 (save output base)", "count": 1, "cost": 1 },
+        { "label": "addi t0,x0,0 (init offset)", "count": 1, "cost": 1 },
+        { "label": "slli t1,a2,3 (k*8 bytes)", "count": 1, "cost": 1 },
+        { "label": "ld t2,0(a0) (load column entry)", "count": 4, "cost": 1 },
+        { "label": "sd t2,0(a1) (store output coord)", "count": 4, "cost": 1 },
+        { "label": "addi a0,a0,8 (advance input)", "count": 4, "cost": 1 },
+        { "label": "addi a1,a1,8 (advance output)", "count": 4, "cost": 1 },
+        { "label": "addi t0,t0,8 (bump offset)", "count": 4, "cost": 1 },
+        { "label": "bne t0,t1,loop (loop back)", "count": 4, "cost": 1 },
+        { "label": "ebreak (halt, exit 0)", "count": 1, "cost": 1 }
+      ]
+    },
+    "expected": { "passed": true, "cutoff": 4, "W": 28, "S": 3776, "gamma": 262144, "recomputed_cycles": 28, "space_lhs_bits": 3776 }
+  },
+  {
+    "id": "gamma-rational-rounds-up",
+    "check": "hermite_gate",
+    "inputs": {
+      "cutoff": 4,
+      "cycles": 28,
+      "space_bits": 3776,
+      "gamma_numerator": 524289,
+      "gamma_denominator": 2,
+      "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "cycle_accounting": [
+        { "label": "all instructions (worst case k=4)", "count": 28, "cost": 1 }
+      ]
+    },
+    "expected": { "passed": true, "gamma": 262145 }
+  },
+  {
+    "id": "space-equation-violated",
+    "check": "hermite_gate",
+    "inputs": {
+      "cutoff": 4,
+      "cycles": 28,
+      "space_bits": 3000,
+      "gamma_numerator": 262144,
+      "gamma_denominator": 1,
+      "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "cycle_accounting": [
+        { "label": "all instructions", "count": 28, "cost": 1 }
+      ]
+    },
+    "expected": { "passed": false }
+  },
+  {
+    "id": "cycle-accounting-mismatch",
+    "check": "hermite_gate",
+    "inputs": {
+      "cutoff": 4,
+      "cycles": 20,
+      "space_bits": 3776,
+      "gamma_numerator": 262144,
+      "gamma_denominator": 1,
+      "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "cycle_accounting": [
+        { "label": "all instructions", "count": 28, "cost": 1 }
+      ]
+    },
+    "expected": { "passed": false }
+  },
+  {
+    "id": "cutoff-out-of-range",
+    "check": "hermite_gate",
+    "inputs": {
+      "cutoff": 1,
+      "cycles": 28,
+      "space_bits": 3776,
+      "gamma_numerator": 262144,
+      "gamma_denominator": 1,
+      "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "cycle_accounting": [
+        { "label": "all instructions", "count": 28, "cost": 1 }
+      ]
+    },
+    "expected": { "passed": false }
+  },
+  {
+    "id": "illegal-instruction-cost",
+    "check": "hermite_gate",
+    "inputs": {
+      "cutoff": 4,
+      "cycles": 30,
+      "space_bits": 3776,
+      "gamma_numerator": 262144,
+      "gamma_denominator": 1,
+      "regions": { "code": 40, "data": 0, "input": 128, "output": 32, "scratch": 8 },
+      "cycle_accounting": [
+        { "label": "bogus cost-3 instruction", "count": 10, "cost": 3 }
+      ]
+    },
+    "expected": { "passed": false }
+  }
+]
